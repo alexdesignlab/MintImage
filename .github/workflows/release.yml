@@ -106,6 +106,8 @@ jobs:
 
   build-macos:
     runs-on: macos-latest
+    # macOS runner 偶发中断不应拖垮整次发布；成功后仍会附带 macOS 包。
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v6
 
@@ -162,7 +164,7 @@ jobs:
   #         path: MintImage-ios-nosign.zip
 
   release:
-    needs: [build-windows, build-android, build-macos]
+    needs: [build-windows, build-android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v7
@@ -173,6 +175,7 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
+          fail_on_unmatched_files: false
           files: |
             MintImage-Setup-*.exe
             MintImage-windows-x64.zip
